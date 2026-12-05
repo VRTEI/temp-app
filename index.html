@@ -203,7 +203,7 @@ function vHistory(){
 function vProfile(){
   const p=S.profile||{sex:'m',age:'',height:'',weight:'',act:1.375,goal:'loss'},c=calc(S.profile);
   return `<h1>Профиль</h1><p class="sub">${S.profile?'Расчёты обновятся после сохранения':'Введите данные, и приложение рассчитает норму калорий, белка, воды'}</p>
-  <div class="card"><label>Пол</label><select id="ps"><option value="m" ${p.sex==='m'?'selected':''}>Мужской</option><option value="f" ${p.sex==='f'?'selected':''}>Женский</option></select>
+  <div class="card"><label>Пол</label><select id="ps" onchange="fcRe()"><option value="m" ${p.sex==='m'?'selected':''}>Мужской</option><option value="f" ${p.sex==='f'?'selected':''}>Женский</option></select>
   <div class="g2"><div><label>Возраст</label><input id="pa" type="number" inputmode="numeric" value="${p.age}"></div><div><label>Рост, см</label><input id="ph" type="number" inputmode="numeric" value="${p.height}"></div></div>
   <label>Вес, кг</label><input id="pw" type="number" inputmode="decimal" step="0.1" value="${p.weight}">
   <label>Активность</label><select id="pc">${Object.keys(ACT).map(k=>`<option value="${k}" ${+k===+p.act?'selected':''}>${ACT[k]}</option>`).join('')}</select>
@@ -227,7 +227,7 @@ function vProfile(){
   <p class="sub" style="margin:10px 0 0">Данные хранятся только на этом телефоне, в браузере. Если очистить данные сайта, они пропадут, поэтому периодически сохраняйте копию.</p></div>`;
 }
 function saveP(){
-  const p={sex:$('ps').value,age:+$('pa').value,height:+$('ph').value,weight:parseFloat($('pw').value),act:+$('pc').value,goal:$('pg').value,days:+$('xd').value,place:$('xp').value,eq:[...document.querySelectorAll('.eqc:checked')].map(e=>e.value),level:+$('xl').value,mins:+$('xm').value,inj:$('xi').value,diet:$('xv').value};
+  const p={sex:$('ps').value,age:+$('pa').value,height:+$('ph').value,weight:parseFloat($('pw').value),act:+$('pc').value,goal:$('pg').value,days:+$('xd').value,place:$('xp').value,eq:[...document.querySelectorAll('.eqc:checked')].map(e=>e.value),level:+$('xl').value,mins:+$('xm').value,inj:$('xi').value,diet:$('xv').value,focus:[...document.querySelectorAll('.fcc:checked')].map(e=>e.value)};
   if(!(p.age>=14&&p.age<=100)||!(p.height>=120&&p.height<=230)||!(p.weight>=30&&p.weight<=300)){toast('Проверьте возраст, рост и вес');return}
   S.profile=p;if(!S.planStart)S.planStart=monday(iso(new Date()));S.menu=null;save();syncNotifs();toast('Профиль сохранён');tab='today';render();
 }
@@ -245,7 +245,7 @@ function addD(d,n){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);retu
 function monday(d){return addD(d,-((new Date(d+'T12:00:00').getDay()+6)%7))}
 function dd(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
 function sel(id,l,v,o){return `<label>${l}</label><select id="${id}">${o.map(a=>`<option value="${a[0]}" ${String(a[0])===String(v)?'selected':''}>${a[1]}</option>`).join('')}</select>`}
-function extra(p){const q=Object.assign({days:4,place:'home',level:1,mins:5,inj:'',diet:'reg'},p);return sel('xd','Тренировок в неделю',q.days,[3,4,5,6].map(n=>[n,n]))+sel('xp','Где тренируетесь',q.place,[['home','Дома'],['gym','В зале'],['mixed','Дом + зал']])+eqBox(q)+sel('xl','Уровень',q.level,[[1,'Новичок'],[2,'Средний'],[3,'Продвинутый']])+sel('xm','Длительность',q.mins,[[4,'20–40 мин'],[5,'40–60 мин'],[6,'60–90 мин']])+sel('xi','Ограничения',q.inj,[['','Нет'],['knee','Колени'],['back','Поясница'],['shoulder','Плечи']])+sel('xv','Питание',q.diet,[['reg','Обычное'],['veg','Вегетарианское']])}
+function extra(p){const q=Object.assign({days:4,place:'home',level:1,mins:5,inj:'',diet:'reg'},p);return focBox(p)+sel('xd','Тренировок в неделю',q.days,[3,4,5,6].map(n=>[n,n]))+sel('xp','Где тренируетесь',q.place,[['home','Дома'],['gym','В зале'],['mixed','Дом + зал']])+eqBox(q)+sel('xl','Уровень',q.level,[[1,'Новичок'],[2,'Средний'],[3,'Продвинутый']])+sel('xm','Длительность',q.mins,[[4,'20–40 мин'],[5,'40–60 мин'],[6,'60–90 мин']])+sel('xi','Ограничения',q.inj,[['','Нет'],['knee','Колени'],['back','Поясница'],['shoulder','Плечи']])+sel('xv','Питание',q.diet,[['reg','Обычное'],['veg','Вегетарианское']])}
 function measCard(x){const m=x.m||{};return `<div class="card"><h2>Замеры, см</h2><div class="g2">${[['waist','Талия'],['chest','Грудь'],['hips','Бёдра'],['arm','Рука']].map(a=>`<div><label>${a[1]}</label><input id="m_${a[0]}" type="number" inputmode="decimal" step="0.1" value="${m[a[0]]||''}"></div>`).join('')}</div><button style="width:100%;margin-top:10px" onclick="setM()">Сохранить замеры</button></div>`}
 function setM(){const x=day(date),m=x.m||(x.m={});['waist','chest','hips','arm'].forEach(k=>{const v=parseFloat($('m_'+k).value);if(v>0)m[k]=v;else delete m[k]});save();toast('Замеры сохранены')}
 /* тренировки */
@@ -266,8 +266,8 @@ const DY={3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
 const REPS=['8–10','10–12','10–12, вес +2,5–5% если легко','8–10, лёгкий вес'];
 const WNOTE=['Осваиваем технику, вес комфортный.','Добавляем повторы.','Добавляем подход. Если все повторы лёгкие, поднимите вес.','Разгрузка: меньше подходов и вес. Организм восстанавливается.'];
 function dy(p){return DY[p.days||4]}
-function workout(p,k,w,loc){loc=loc||(p.place==='gym'?'gym':'home');const q=Object.assign({days:4,place:'home',level:1,mins:5,inj:''},p),key=SPL[q.days][k],PG=prog(w,q.level),s=PG.s;
-const used={};const items=TPL[key].concat(['lg','co']).slice(0,q.mins).map((pt,i)=>{const L=POOL[pt].filter(e=>e[loc==='gym'?'g':'h']&&e.a!==q.inj&&(loc==='gym'||eqOk(e.n,q)));if(!L.length)return null;const L2=L.filter(x=>!used[x.n]);if(!L2.length)return null;const e=L2[(k+i+PG.bk)%L2.length];used[e.n]=1;return{n:e.n,t:e.t,h:loc==='home'&&EQ[e.n]?EQ[e.n][1]:'',line:e.one?bump(e.tm,Math.min(20,2*PG.bk)):s+' × '+(e.tm?bump(e.tm,Math.min(60,5*PG.bk)):PG.reps+(PG.tempo?' · '+PG.tempo:''))}}).filter(Boolean);
+function workout(p,k,w,loc){loc=loc||(p.place==='gym'?'gym':'home');const q=Object.assign({days:4,place:'home',level:1,mins:5,inj:''},p),key=SPL[q.days][k],PG=prog(w,q.level),s=PG.s;const FW=q.focus&&q.focus.length?focusW(q,k,w,loc,PG):null;if(FW)return FW;
+const used={};const items=TPL[key].concat(['lg','co']).slice(0,q.mins).map((pt,i)=>{const L=POOL[pt].filter(e=>e[loc==='gym'?'g':'h']&&!FO[e.n]&&e.a!==q.inj&&(loc==='gym'||eqOk(e.n,q)));if(!L.length)return null;const L2=L.filter(x=>!used[x.n]);if(!L2.length)return null;const e=L2[(k+i+PG.bk)%L2.length];used[e.n]=1;return{n:e.n,t:e.t,h:loc==='home'&&EQ[e.n]?EQ[e.n][1]:'',line:e.one?bump(e.tm,Math.min(20,2*PG.bk)):s+' × '+(e.tm?bump(e.tm,Math.min(60,5*PG.bk)):PG.reps+(PG.tempo?' · '+PG.tempo:''))}}).filter(Boolean);
 return{name:TN[key],loc,items,rest:(q.goal==='gain'?['90–120 сек','90–120 сек','75–105 сек']:['60–90 сек','60–75 сек','45–60 сек'])[Math.min(2,Math.floor(PG.bk/3))]}}
 let pw=null;
 function curWeek(){return S.planStart?Math.max(1,Math.floor(dd(S.planStart,iso(new Date()))/7)+1):1}
@@ -278,7 +278,7 @@ const tempo=['','опускание 3 сек','пауза 1 сек внизу'][
 const note=bk===0?'Первый блок: осваиваем технику и подбираем рабочие веса.':'Блок '+(bk+1)+': начните с веса на 2,5–5% выше, чем в начале прошлого блока'+(wave>0?', подходов стало больше':'')+(tempo?'. Темп: '+tempo:'')+'. В упражнениях без веса берите более трудный вариант, добавляйте повторы или рюкзак.';
 return{bk,s,reps,tempo,note}}
 function vPlan(){const p=S.profile,cw=curWeek(),w=pw||cw,PG=prog(w,p.level||1),c=(w-1)%4,start=S.planStart||monday(iso(new Date()));
-return `<h1>План тренировок</h1><p class="sub">Недели идут без остановки: 3 нагружающие и 1 лёгкая, а каждый новый блок тяжелее предыдущего.</p>
+return `<h1>План тренировок</h1><p class="sub">Недели идут без остановки: 3 нагружающие и 1 лёгкая, а каждый новый блок тяжелее предыдущего.</p>${focNote(p)}
 <div class="row" style="margin-bottom:12px"><button class="sec" style="flex:0 0 60px" onclick="pw=Math.max(1,${w}-1);render()" aria-label="Предыдущая неделя">‹</button><div style="text-align:center;font-weight:800;font-size:18px">Неделя ${w}${w===cw?' · сейчас':''}</div><button class="sec" style="flex:0 0 60px" onclick="pw=${w}+1;render()" aria-label="Следующая неделя">›</button></div>
 ${w!==cw?'<button class="sec" style="width:100%;margin-bottom:12px" onclick="pw=null;render()">К текущей неделе</button>':''}
 <div class="card"><h2>Блок ${PG.bk+1}, неделя ${c+1} из 4</h2><p class="sub" style="margin:0">${WNOTE[c]}</p><p class="sub" style="margin:8px 0 0">${PG.note}</p>${p.inj?'<p class="sub" style="margin:8px 0 0;color:var(--warm)">Упражнения, неподходящие при вашем ограничении, исключены. При боли остановитесь и обратитесь к врачу.</p>':''}</div>
@@ -560,7 +560,7 @@ return J}
 function poseAt(T,key,t){const c=prep(T,key),n=c.fr.length,w=T.w||c.fr.map(()=>1),tot=w.reduce((a,b)=>a+b,0);let x=t*tot,i=0;while(i<n-1&&x>=w[i]){x-=w[i];i++}const u=Math.min(1,x/w[i]),e=u*u*(3-2*u);
 const P=c.fr[i],Q=c.fr[(i+1)%n];return{J:shiftJ(place(blend(P,Q,e),T,c.J0),c.ox,0),c}}
 /* ===== рисование ===== */
-function frameSvg(T,key,props,t,tm){props=(props||'').split(',').filter(x=>/^(db|bb|bbback|band|kb|dbc|dbv)$/.test(x)).join(',');const{J,c}=poseAt(T,key,t),ox=c.ox,J0=shiftJ(c.J0,ox,0),v=T.v||'s',o=[],ov=[];
+function frameSvg(T,key,props,t,tm){if(T.raw)return T.raw(t,tm);props=(props||'').split(',').filter(x=>/^(db|bb|bbback|band|kb|dbc|dbv)$/.test(x)).join(',');const{J,c}=poseAt(T,key,t),ox=c.ox,J0=shiftJ(c.J0,ox,0),v=T.v||'s',o=[],ov=[];
 const L=(pts,w,col,op)=>o.push(`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op?` opacity="${op}"`:''}/>`);
 const C=(x,y,r,f,s,w,op)=>o.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w||2}"`:''}${op?` opacity="${op}"`:''}/>`);
 const R=(x,y,w,h,f,op,rx)=>o.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${rx||1.5}" fill="${f}"${op?` opacity="${op}"`:''}/>`);
@@ -582,6 +582,7 @@ if(k==='hbar'&&a){const y=a[0];o.push(`<g stroke="${M}" stroke-width="3" opacity
 if(k==='pulley'&&a){C(a[0]+ox,a[1],3.2,M,0,0,.8)}
 if(k==='ring'&&a){o.push(`<circle cx="${a[0]+ox}" cy="${a[1]}" r="${a[2]}" fill="none" stroke="${M}" stroke-width="2.4" opacity=".7"/>`)}
 if(k==='water'){R(0,60,100,30,'var(--acc)',.12,0)}});
+if(!T.scroll&&!T.noghost&&c.fr.length>1&&!(T.d&&T.d<2)){c.fr.forEach(fp=>{const G=shiftJ(place(fp,T,c.J0),ox,0),g=(pts,w)=>L(pts,w,A,.1);if(v==='f'){g([G.sa,G.sb],6);g([G.ha,G.hb],6)}g([G.pel,G.ne],9);g([G.hb,G.kb,G.ab,G.fb],5);g([G.ha,G.ka,G.aa,G.fa],5.3);g([G.sb,G.eb,G.wb],4.4);g([G.sa,G.ea,G.wa],4.6);C(G.he[0],G.he[1],5.4,'none',A,2.6,.1)})}
 if(has('ibench')){const p=J0.pel,n=J0.ne,dx=n[0]-p[0],dy=n[1]-p[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;o.push(`<g stroke="${M}" stroke-linecap="round" opacity=".7"><line x1="${p[0]-ux*3+2}" y1="${p[1]+6-uy*3}" x2="${n[0]+ux*6+2}" y2="${n[1]+6+uy*6}" stroke-width="5"/><line x1="${p[0]-3}" y1="${p[1]+7}" x2="${J0.ka[0]+2}" y2="${p[1]+7}" stroke-width="5"/><line x1="${p[0]}" y1="${p[1]+8}" x2="${p[0]}" y2="${GR}" stroke-width="3"/></g>`)}
 if(has('pedals')){[J.aa,J.ab].forEach(q=>R(q[0]-6,q[1]+1.4,15,3,M,.8,1.5))}
 if(has('chairP')&&c.Jb){const b=shiftJ(c.Jb,ox,0),y=b.pel[1]+5,x0=b.pel[0]-11;R(x0,y,19,4,M,.75,1.5);R(x0+1,y+4,3,GR-y-4,M,.6);R(x0+15,y+4,3,GR-y-4,M,.6);R(x0-2,y-20,3,24,M,.6)}
@@ -599,6 +600,9 @@ L([J.sa,J.ea,J.wa],4.6,A);if(v==='f')L([J.sb,J.eb,J.wb],4.6,A);
 C(J.he[0],J.he[1],5.4,'var(--card)',A,2.6);
 if(v==='s'){const hd=Math.atan2(J.he[0]-J.ne[0],J.he[1]-J.ne[1]),fx=Math.cos(hd),fy=-Math.sin(hd);C(J.he[0]+fx*2.3+Math.sin(hd)*0.0,J.he[1]+fy*2.3,.9,I)}else{C(J.he[0]-2,J.he[1]-.3,.8,I);C(J.he[0]+2,J.he[1]-.3,.8,I)}
 C(J.wa[0],J.wa[1],2.6,W);if(v==='f')C(J.wb[0],J.wb[1],2.6,W);
+if(has('kring')){const rg=(q)=>o.push(`<ellipse cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="2.6" ry="6.2" fill="none" stroke="${W}" stroke-width="2.4"/>`);if(v==='f')L([J.ka,J.kb],2.6,W);else rg(J.ka)}
+if(has('aring')){const q=J.aa;o.push(`<ellipse cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="2.4" ry="5.2" fill="none" stroke="${W}" stroke-width="2.4"/>`)}
+if(has('hbnd')){L([J.wa,J.wb],2.8,W)}
 // снаряды и тросы
 const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
 const plate=(p,r)=>{C(p[0],p[1],r,I);C(p[0],p[1],r*.45,'var(--card)')};
@@ -610,9 +614,8 @@ if(has('wheel')){plate(J.wa,4.5)}
 if(has('cab')&&!has('band')){const a=arg('cab');if(a){C(a[0]+ox,a[1],3,M,0,0,.9);L([[a[0]+ox,a[1]],J.wa],1.8,M,.8);if(v==='f')L([[a[0]+ox,a[1]],J.wb],1.8,M,.8)}}
 if(has('band')){let a=arg('band');if(!a&&T.bdA)a=T.bdA;const src=a?[a[0]+ox,a[1]]:J.aa;if(a)C(src[0],src[1],2.6,W);L([src,J.wa],2.6,W);if(v==='f'&&a)L([src,J.wb],2.6,W)}
 if(has('rope')){const top=J.he[1]-9,bot=GR+1,ph=.5-.5*Math.cos(2*Math.PI*t),y=top+(bot-top)*ph,xa=J.wa[0],xb=J.wb[0],pts=[];for(let i=0;i<=16;i++){const u=i/16,x=lerp(xa,xb,u),dd=Math.sin(Math.PI*u);pts.push([x+ (u<.5?-1:1)*Math.abs(Math.sin(Math.PI*u))*7*0,lerp(lerp(J.wa[1],J.wb[1],u),y,dd)])}L(pts,2,W)}
-if(T.ins){const g=T.ins,M2='var(--mut)',x0=66,y0=-8;ov.push(`<rect x="${x0}" y="${y0}" width="33" height="23" rx="3" fill="var(--card)" stroke="var(--line)" stroke-width="1"/><text x="${x0+16.5}" y="${y0+5.6}" font-size="4.4" text-anchor="middle" fill="${M2}" font-family="sans-serif">вид сверху</text><circle cx="${x0+9}" cy="${y0+10}" r="1.6" fill="${M2}"/><circle cx="${x0+24}" cy="${y0+10}" r="1.6" fill="${M2}"/><line x1="${x0+9}" y1="${y0+10}" x2="${x0+24}" y2="${y0+10}" stroke="${M2}" stroke-width="1"/>`);
-const hx={wide:[x0+4,x0+29],narrow:[x0+12,x0+21],diamond:[x0+14.5,x0+18.5],norm:[x0+9,x0+24]}[g]||[x0+9,x0+24];hx.forEach(x=>ov.push(`<circle cx="${x}" cy="${y0+17}" r="2.3" fill="var(--warm)"/>`));if(g==='diamond')ov.push(`<polygon points="${x0+16.5},${y0+13.2} ${x0+19.5},${y0+17} ${x0+16.5},${y0+20.4} ${x0+13.5},${y0+17}" fill="none" stroke="var(--warm)" stroke-width="1"/>`)}
-if(T.cap)ov.push(`<text x="50" y="-1" font-size="6" text-anchor="middle" fill="var(--mut)" font-family="sans-serif">${T.cap}</text>`);
+if(!T.noarrow&&!T.scroll&&!T.noghost&&T.fr.length>1){const K=poseAt(T,key,(t+.04)%1).J;let best=null,bd=1.1;['wa','wb','aa','ab','ka','kb','he','pel'].forEach(n=>{const d=Math.hypot(K[n][0]-J[n][0],K[n][1]-J[n][1]);if(d>bd){bd=d;best=n}});
+if(best){const dx=K[best][0]-J[best][0],dy=K[best][1]-J[best][1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,p0=[J[best][0]+ux*5,J[best][1]+uy*5],p1=[p0[0]+ux*8,p0[1]+uy*8];o.push(`<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="${W}" stroke-width="2" stroke-linecap="round"/><polygon points="${(p1[0]+ux*3.4).toFixed(1)},${(p1[1]+uy*3.4).toFixed(1)} ${(p1[0]-uy*2.4).toFixed(1)},${(p1[1]+ux*2.4).toFixed(1)} ${(p1[0]+uy*2.4).toFixed(1)},${(p1[1]-ux*2.4).toFixed(1)}" fill="${W}"/>`)}}
 return`<svg viewBox="0 -9 100 99" width="100%" height="190" role="img" aria-label="Схема выполнения">${T.z?`<g transform="translate(50 ${GR}) scale(${T.z}) translate(-50 ${-GR})">`:''}${o.join('')}${T.z?'</g>':''}${ov.join('')}</svg>`}
 
 const T={};
@@ -627,8 +630,8 @@ T.sumo={v:'f',m:'N',sc:['dbc'],fr:['a14,14 b-14,-14 l-14,-14 m14,14','a12,12 b-1
 T.jsq={v:'s',m:'A',fr:['t145 h165 a-50,-60 b-50,-60 l82,-24 m82,-24','j14 t180 h180 a160,170 b160,170 l8,-5 m8,-5','t165 a40,40 b40,40 l40,-10 m40,-10']};
 T.lunge={v:'s',m:'A',fr:['a10,40 b10,40','t180 a10,40 b10,40 l82,-2 m-18,-98']};
 T.lungeF={v:'s',m:'M',fr:['a10,40 b10,40','t180 a10,40 b10,40 l82,-2 m-18,-98']};
-T.split={v:'s',m:'A',fr:['a10,40 b10,40 l34,34 m-34,-34','t180 a10,40 b10,40 l80,0 m-15,-100']};
-T.calf={v:'s',m:'N',fr:['a0,0 b0,0','f-50 a0,0 b0,0']};
+T.split={v:'s',m:'F',sc:['box:12,68,20,12'],cap:'задняя стопа лежит на скамье, передняя стоит на месте; опускайтесь строго вниз, переднее колено над стопой',fr:['x44 y48 t180 a10,40 b10,40 L62,78,-1 M20,66,-1','x44 y61 t180 a10,40 b10,40 L62,78,-1 M20,66,-1']};
+T.calf={v:'s',m:'N',cap:'поднимайтесь на носки как можно выше, наверху пауза, медленно опускайтесь',fr:['a0,0 b0,0','f-62 a0,0 b0,0']};
 T.bridge={v:'s',m:'A',sc:['mat'],fr:['t-90 h-90 a80,85 b80,85 l150,20 m150,20','t-65 h-90 a80,85 b80,85 l100,20 m100,20']};
 T.rdl={v:'s',m:'A',sc:[],fr:['a0,0 b0,0','t110 h150 a0,0 b0,0 l12,-5 m12,-5']};
 T.bp={v:'s',m:'N',sc:['bench',],fr:['t-90 h-90 a180,180 b180,180 l88,0 m88,0','t-90 h-90 a70,180 b70,180 l88,0 m88,0']};
@@ -646,7 +649,7 @@ T.puwall={v:'s',m:'A',sc:['wall:72'],fr:['t165 a90,90 b90,90 x30','t150 h160 a40
 {const a=PL(20,64.4,0,1);const q=a.s.replace(/ A.*$/,'');T.plank={v:'s',m:'F',sc:['mat'],fr:[q+' a0,90 b0,90',q.replace(/y([\d.]+)/,(m,y)=>'y'+(parseFloat(y)-1.2))+' a0,90 b0,90']}}
 {const a=PL(20,52,72,1);const q=PL(20,52,72,1).s;T.ptap={v:'s',m:'F',sc:['mat'],fr:[q,q.replace('A72,77.4,1','A60,50,1'),q,q.replace('B72,77.4,1','B60,50,1')]}}
 {const a=PL(20,52,72,1);const mk=(up)=>{const p=a;const q=a.s;const k=(x)=>x.toFixed(1);return q+(up===1?` l${(p.lg).toFixed(1)},${(p.lg).toFixed(1)} m65,-85`:up===2?` l65,-85 m${p.lg.toFixed(1)},${p.lg.toFixed(1)}`:'')};T.mclimb={v:'s',m:'F',sc:['mat'],d:1.6,fr:[mk(1),mk(2)]}}
-T.pike={v:'s',m:'F',sc:['mat'],fr:['x34.4 y46.2 t66 l-65,-65 m-65,-65 A63,77.4,1 B63,77.4,1','x40 y54 t76 l-52,-52 m-52,-52 A66,77.4,1 B66,77.4,1']};
+T.pike={v:'s',m:'F',sc:['mat'],cap:'бёдра остаются высоко, стопы стоят на месте; сгибая руки, опускайте голову к полу между ладонями, затем выжимайте обратно',fr:['x37 y46 t70 h40 f30 L20,75,1 M20,75,1 A62,77.4,1 B62,77.4,1','x42 y50 t47 h45 f30 L20,75,1 M20,75,1 A62,77.4,1 B62,77.4,1']};
 T.splank={v:'f',m:'F',sc:['mat'],fr:['x44 y60 t125 l-56,-56 m-56,-56 a0,0 b150,170','x44 y56 t125 l-56,-56 m-56,-56 a0,0 b150,170']};
 // ноги: прочее
 T.sq1={v:'s',m:'A',fr:['a90,90 b90,90','t130 h155 a90,90 b90,90 l95,-35 m88,88']};
@@ -690,7 +693,7 @@ T.pdown={v:'s',m:'A',sc:['cab:62,-6'],fr:['a0,95 b0,95','a0,0 b0,0']};
 T.facep={v:'s',m:'A',sc:['cab:98,14'],fr:['a90,90 b90,90','a-70,125 b-70,125']};
 // спина
 T.pull={v:'f',m:'F',nog:1,sc:['hbar:2'],fr:['x50 y52 t180 A34,2,-1 B66,2,1 l3,3 m-3,-3','x50 y30 t180 A34,2,-1 B66,2,1 l3,3 m-3,-3']};
-T.hang={v:'f',m:'F',nog:1,sc:['hbar:2'],fr:['x50 y52 t180 A34,2,-1 B66,2,1 l3,3 m-3,-3','x50 y50 t180 s3 A34,2,-1 B66,2,1 l3,3 m-3,-3']};
+T.hang={v:'f',m:'F',nog:1,sc:['hbar:2'],cap:'руки прямые; опустите плечи вниз от ушей и слегка приподнимите тело, затем расслабьтесь',fr:['x50 y53 t180 A34,2,-1 B66,2,1 l3,3 m-3,-3','x50 y48 t180 s3 A34,2,-1 B66,2,1 l3,3 m-3,-3']};
 T.pdn={v:'s',m:'N',sc:['cab:66,-8','rect:42,66,18,4'],fr:['t172 h172 a165,170 b165,170 l90,0 m90,0','t165 h170 a15,150 b15,150 l90,0 m90,0']};
 T.brow={v:'s',m:'A',fr:['t112 h150 a0,0 b0,0 l12,-8 m12,-8','t112 h150 a-95,0 b-95,0 l12,-8 m12,-8']};
 T.row1={v:'s',m:'A',sc:['rect:56,60,28,5'],fr:['t98 h135 a0,0 b3,3 l12,-8 m12,-8','t98 h135 a-95,0 b3,3 l12,-8 m12,-8']};
@@ -717,7 +720,7 @@ T.dance={v:'f',m:'N',fr:['a-150,-160 b25,10 l-12,-12 m10,10 t178','a-25,-10 b150
 T.hk={v:'s',m:'N',d:1.2,fr:['j2 t176 a-40,30 b40,150 l100,5 m0,0','j8 t176 a-10,90 b10,90 l0,0 m0,0','j2 t176 a40,150 b-40,30 l0,0 m100,5','j8 t176 a-10,90 b10,90 l0,0 m0,0']};
 T.run={v:'s',m:'N',d:.9,scroll:22,fr:['t172 h172 a-50,20 b45,120 l40,15 m-35,-70','j3 t172 h172 a-10,60 b10,100 l5,-5 m70,-20','t172 h172 a45,120 b-50,20 l-35,-70 m40,15','j3 t172 h172 a10,100 b-10,60 l70,-20 m5,-5']};
 T.walk={v:'s',m:'N',d:1.4,scroll:12,fr:['t178 a-30,15 b30,70 l25,10 m-20,-25','t178 a0,40 b0,45 l3,0 m25,-10','t178 a30,70 b-30,15 l-20,-25 m25,10','t178 a0,45 b0,40 l25,-10 m3,0']};
-{const pk=PL(17,52,70,1).s;T.bur={v:'s',m:'F',d:3.6,fr:['x58 y44 t180 a0,0 b0,0 l0,0 m0,0','x49.6 y62 t108 h140 A70,77.4,1 B70,77.4,1 l85,-30 m85,-30',pk,'x49.6 y62 t108 h140 A70,77.4,1 B70,77.4,1 l85,-30 m85,-30','x58 y30 t180 a170,170 b170,170 l5,-5 m5,-5']}}
+{const pk=PL(17,52,70,1).s.replace(/ l[\d.,-]+ m[\d.,-]+/,' L17,75,-1 M17,75,-1').replace(/ A[\d.,-]+ B[\d.,-]+/,' A70,77.4,1 B70,77.4,1'),sq='x48 y60 t100 h80 A72,77.4,1 B72,77.4,1 L46,78,-1 M46,78,-1';T.bur={v:'s',m:'F',d:3.8,w:[1,1,1.5,1,1.2],cap:'присед, ладони на пол, прыжок в планку, обратно в присед и прыжок вверх с хлопком над головой',fr:['x50 y44 t180 A50,46,1 B50,46,1 L50,78,-1 M50,78,-1',sq,pk,sq,'x50 y38 t180 A54,-4,1 B54,-4,1 L50,72,-1 M50,72,-1']}}
 T.elli={v:'s',m:'N',d:1.6,sc:['ln:30,76,70,76,4','ln:64,24,76,60,3'],fr:['t178 a30,60 b-30,-40 l25,5 m-25,-15','t178 a-30,-40 b30,60 l-25,-15 m25,5']};
 T.step={v:'s',m:'N',d:1.3,sc:['rect:34,76,12,3','rect:56,76,12,3'],fr:['t176 a20,70 b-20,-70 l55,0 m0,0','t176 a-20,-70 b20,70 l0,0 m55,0']};
 T.rowm={v:'s',m:'A',d:2.6,sc:['ln:6,78,70,78,2.4'],fr:['t150 h165 a90,90 b90,90 l125,45 m125,45','t200 h185 a-20,70 b-20,70 l88,88 m88,88']};
@@ -728,7 +731,7 @@ T.swim={v:'s',m:'N',d:2,sc:['water'],fr:['x50 y64 t90 h100 l-92,-92 m-92,-85 a95
 
 
 
-{const q=PL(20,52,72,1),b=PL(20,66,72,1);const up=q.s.replace(/y([\d.]+)/,(m,y)=>'y'+(parseFloat(y)-10)).replace(/A72,77.4,1/,'A72,67.4,1').replace(/B72,77.4,1/,'B72,67.4,1');T.puc={v:'s',m:'F',sc:['mat'],d:2.4,fr:[b.s,q.s,up,q.s]}}
+{const b=PL(20,66,72,1),q=PL(20,52,72,1),a=PL(20,42,71,1,34,1,52);T.puc={v:'s',m:'F',sc:['mat'],d:2.6,w:[1,1,1.3],cap:'мощно оттолкнитесь руками и хлопните в воздухе; носки остаются на полу, тело прямое; мягко приземлитесь на согнутые руки',fr:[b.s,a.s,q.s]}}
 {const hi=PL(14,52,71,1,34,1,WY,62),lo=PL(14,66,71,1,34,1,WY,62);T.puf={v:'s',m:'F',sc:['box:2,62,18,18'],fr:[hi.s,lo.s]}}
 T.crow.bdA=[98,52];T.pdn.bdA=[66,-8];
 
@@ -755,7 +758,6 @@ T.fsq={v:'s',m:'A',fr:['a85,170 b85,170','t150 h165 a85,170 b85,170 l82,-24 m82,
 // ---- отжимания: отличия положения рук
 for(const [k,i,c] of [['pu','norm',''],['puw','wide','широкий хват'],['pun','narrow','узкий хват'],['pud','diamond','хват «ромб»']])T[k]=Object.assign({},T.pu,{ins:i,cap:c||undefined});
 T.puwall={v:'s',m:'F',sc:['wall:74'],fr:[PL(20,23.8,72,1,34,1,25).s,PL(20,30.6,72,1,34,1,25).s]};
-{const q=PL(20,52,72,1),b=PL(20,66,72,1);const up=q.s.replace(/y([\d.]+)/,(m,y)=>'y'+(parseFloat(y)-10)).replace(/A72,77.4,1/,'A68,63,1').replace(/B72,77.4,1/,'B68,63,1');T.puc={v:'s',m:'F',sc:['mat'],d:2.4,cap:'хлопок в воздухе',fr:[b.s,q.s,up,q.s]}}
 // ---- подтягивания
 function mkPull(wl,wr,yb,cap,w,extra,mid){const A=`A${wl},2,-1 B${wr},2,1 l3,3 m-3,-3`,fr=[`x50 y30 t180 ${A}`];if(mid)fr.push(`x50 y${(30+yb)/2} t180 ${A}`);fr.push(`x50 y${yb} t180 ${A}`);return{v:'f',m:'F',nog:1,sc:['hbar:2'].concat(extra||[]),cap,w,fr}}
 T.pull=mkPull(31,69,47.3,'');T.pullw=mkPull(22,78,39.3,'широкий хват');T.pullr=mkPull(37,63,49.5,'обратный хват, ладони к себе');
@@ -773,7 +775,86 @@ T.hk.fr=['t176 a-40,30 b40,150 l100,5 m0,0','t176 a-10,90 b10,90 l0,0 m0,0','t17
 T.lunge.g='aa';T.lungeF.g='ab';T.split.g='aa';T.slunge.g='aa';T.curtsy.g='aa';
 
 
-globalThis.ANIM={svg:(k,p,t,tm)=>T[k]?frameSvg(T[k],k,p,t,tm):'',has:k=>!!T[k],dur:k=>(T[k]&&T[k].d)||DUR,keys:()=>Object.keys(T)};
+/* анимации для упражнений с акцентом */
+T.hslide={v:'s',m:'N',sc:['mat'],cap:'пятки скользят по полотенцу',fr:['t-65 h-90 a80,85 b80,85 l115,20 m115,20','t-65 h-90 a80,85 b80,85 l72,72 m72,72']};
+T.slr={v:'s',m:'N',sc:['mat'],cap:'лёжа на боку',fr:['x62 y50 t270 h270 a-90,-90 b-90,-90 l90,90 m90,90','x62 y50 t270 h270 a-90,-90 b-90,-90 l128,128 m90,90']};
+T.slr2={v:'s',m:'N',sc:['mat'],cap:'лёжа на боку, нижняя нога',fr:['x62 y50 t270 h270 a-90,-90 b-90,-90 l62,5 m90,90','x62 y50 t270 h270 a-90,-90 b-90,-90 l62,5 m118,118']};
+T.clam={v:'s',m:'N',sc:['mat'],cap:'раскрываем верхнее колено',fr:['x62 y50 t270 h270 a-90,-90 b-90,-90 l84,36 m84,36','x62 y50 t270 h270 a-90,-90 b-90,-90 l128,36 m84,36']};
+T.abd={v:'f',m:'N',cap:'нога уходит в сторону',fr:['t180 a14,14 b-14,-14 l0,0 m0,0','t180 a14,14 b-14,-14 l-40,-40 m0,0']};
+T.addm={v:'f',m:'N',cap:'сидя, колени сводятся',sc:['rect:38,62,24,4'],fr:['t180 a12,12 b-12,-12 l-34,-12 m34,12','t180 a12,12 b-12,-12 l-4,0 m4,0']};
+T.xover={v:'f',m:'N',sc:['pulley:6,-4','pulley:94,-4'],fr:['t180 a-72,-72 b72,72 l-4,-4 m4,4','t180 a-10,-6 b10,6 l-4,-4 m4,4']};
+T.pdeck={v:'f',m:'N',cap:'руки сходятся перед грудью',sc:['rect:38,38,24,26'],fr:['t180 a-90,-178 b90,178 l-10,0 m10,0','t180 a-52,-178 b52,178 l-10,0 m10,0']};
+T.palm={v:'f',m:'N',cap:'давите ладонями',fr:['t180 a-82,80 b82,-80 l-4,-4 m4,4','t180 a-74,92 b74,-92 l-4,-4 m4,4']};
+T.ytw={v:'s',m:'N',sc:['mat'],cap:'руки буквами Y, T, W',fr:['t90 h90 a90,90 b90,90 l-90,-90 m-90,-90','t102 h112 a132,132 b132,132 l-90,-90 m-90,-90']};
+T.sbend={v:'f',m:'N',cap:'наклон строго вбок',fr:['t180 a0,0 b0,0 l0,0 m0,0','t160 a0,0 b0,0 l0,0 m0,0']};
+T.vac={v:'s',m:'N',sc:['mat'],cap:'втяните живот, задержите',w:[1,2],fr:['t-90 h-90 a80,85 b80,85 l150,20 m150,20','t-90 h-90 s2 a80,85 b80,85 l150,20 m150,20']};
+T.twalk=Object.assign({},T.walk,{fr:T.walk.fr.map(s=>s+' f-50')});
+T.farmer=Object.assign({},T.walk,{fr:T.walk.fr.map(s=>s.replace(/ a[^ ]+/,' a0,0').replace(/ b[^ ]+/,' b0,0'))});
+T.lext={v:'s',m:'F',sc:['rect:36,63,24,4','rect:34,36,3,28'],fr:['x50 y60 t180 a0,0 b0,0 l90,0 m90,0','x50 y60 t180 a0,0 b0,0 l90,86 m90,86']};
+T.wcurl={v:'s',m:'F',cap:'предплечье лежит на бедре',sc:['rect:36,63,36,4'],fr:['x50 y60 t120 h120 a0,104 b0,104 l90,0 m90,0','x50 y60 t120 h120 a0,72 b0,72 l90,0 m90,0']};
+T.kback={v:'s',m:'A',fr:['t112 h150 a-95,0 b3,3 l12,-8 m12,-8','t112 h150 a-95,-95 b3,3 l12,-8 m12,-8']};
+T.donkey={v:'s',m:'F',sc:['mat'],fr:['x36 y58 t90 a0,0 b0,0 l0,-90 m5,-90','x36 y58 t90 a0,0 b0,0 l0,-90 m-100,175']};
+T.sstep={v:'f',m:'N',cap:'полуприсед, шаг в сторону',fr:['t180 a30,30 b-30,-30 l-8,-8 m8,8','t180 a30,30 b-30,-30 l-26,-26 m6,6']};
+/* ===== анимации v2: отдельные движения для отличающихся упражнений ===== */
+const RAWP=(pts,w,col,op)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op?` opacity="${op}"`:''}/>`;
+const RAWC=(x,y,r,f,s,w)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w||2}"`:''}/>`;
+const RAWM=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--warm)" opacity=".15"/>`;
+const RAWS=c=>`<svg viewBox="0 -9 100 99" width="100%" height="190" role="img" aria-label="Схема выполнения">${c}</svg>`;
+const AC='var(--acc)',WM='var(--warm)',IK='var(--ink)',CD='var(--card)';
+const rot=(o,dx,dy,a)=>[o[0]+dx*Math.cos(a)-dy*Math.sin(a),o[1]+dx*Math.sin(a)+dy*Math.cos(a)];
+const lp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+/* фаер-гидрант: вид сверху, на четвереньках */
+T.hydrant={d:3.2,cap:'вид сверху: колено уходит в сторону, таз и плечи не поворачиваются',raw:t=>{const u=.5-.5*Math.cos(2*Math.PI*t),ky=34.5-17*u;
+return RAWS(RAWM(8,-4,84,82)+`<line x1="62" y1="29" x2="62" y2="11" stroke="${WM}" stroke-width="1.6" stroke-dasharray="3 3"/><polygon points="62,7 58.5,13 65.5,13" fill="${WM}"/>`
++RAWP([[62,45.5],[82,45.5]],5.2,AC)+RAWC(62,45.5,3.4,AC)+RAWC(83,45.5,2.4,WM)
++RAWP([[62,34.5],[62,ky],[82,ky]],5.2,AC)+RAWC(62,ky,3.6,AC)+RAWC(83,ky,2.4,WM)
++RAWP([[31,40],[62,40]],9,AC)+RAWP([[30,31],[30,49]],6,AC)+RAWP([[62,34.5],[62,45.5]],6,AC)
++RAWC(30,31,2.8,WM)+RAWC(30,49,2.8,WM)+RAWC(22,40,5.4,CD,AC,2.6)+RAWC(18,40,.9,IK))}};
+/* касания пяток лёжа: вид сверху */
+T.htouch={d:3.8,cap:'вид сверху: лёжа, колени согнуты; тянитесь рукой к пятке на своей стороне, лопатки чуть приподняты',raw:t=>{const s=Math.sin(2*Math.PI*t),th=s*26*RAD,hip=[50,58];
+const nk=rot(hip,0,-22,th),hd=rot(hip,0,-31,th),sL=rot(hip,-8.5,-22,th),sR=rot(hip,8.5,-22,th),hL=[40,69.5],hR=[60,69.5];
+const arm=(sh,side)=>{const heel=side<0?hL:hR,rest=rot(hip,side*14,-6,th),a=Math.max(0,side*s),tg=lp(rest,heel,Math.min(1,a*1.5)),r=ik(sh,tg,14,13,side<0?1:-1);return RAWP([sh,r[0],r[1]],4.6,AC)+RAWC(r[1][0],r[1][1],2.6,WM)};
+return RAWS(RAWM(8,-4,84,86)+RAWP([[46,58],[35,63.5],hL],5,AC)+RAWP([[54,58],[65,63.5],hR],5,AC)+RAWC(35,63.5,3.2,AC)+RAWC(65,63.5,3.2,AC)+RAWC(hL[0],hL[1],2.4,WM)+RAWC(hR[0],hR[1],2.4,WM)
++RAWP([hip,nk],9,AC)+RAWP([sL,sR],6,AC)+arm(sL,-1)+arm(sR,1)+RAWC(hd[0],hd[1],5.4,CD,AC,2.6))}};
+/* русские скручивания: вид спереди */
+T.rtwist={d:3.8,cap:'вид спереди: корпус отклонён назад, ноги над полом; поворачивайтесь всем корпусом и касайтесь пола у бёдер с каждой стороны',raw:t=>{const sg=Math.sin(2*Math.PI*t),phi=sg*38*RAD,cx=Math.cos(phi);
+const neck=[50,38],sL=[50-8.5*cx,38+2.5*sg],sR=[50+8.5*cx,38-2.5*sg],H=[50+21*sg,46+10*sg*sg],aL=ik(sL,H,13.5,12.5,1),aR=ik(sR,H,13.5,12.5,-1);
+return RAWS('<g transform="translate(50 52) scale(1.3) translate(-50 -52)">'+RAWM(14,55,72,22)+RAWC(31,63,2.4,WM)+RAWC(69,63,2.4,WM)
++RAWP([[45,60],[42.5,49],[46,65]],5.2,AC)+RAWP([[55,60],[57.5,49],[54,65]],5.2,AC)
++RAWP([[50,60],neck],9,AC)+RAWP([sL,sR],6,AC)+RAWC(50+3*sg,29,5.4,CD,AC,2.6)
++RAWP([sL,aL[0],aL[1]],4.6,AC)+RAWP([sR,aR[0],aR[1]],4.6,AC)+RAWC(H[0],H[1],4.2,IK)+RAWC(H[0],H[1],1.9,CD)+'</g>')}};
+/* скручивания с поворотом: вид сбоку, локоть тянется к колену */
+T.ctwist={v:'s',m:'N',d:4,sc:['mat'],cap:'руки у висков; поднимайте плечо и тянитесь локтем к противоположному колену, затем меняйте сторону',fr:['t-90 h-90 a-130,-165 b-130,-165 l150,20 m150,20','t-50 h-60 a-140,-175 b-140,-175 l185,40 m150,20','t-90 h-90 a-130,-165 b-130,-165 l150,20 m150,20','t-50 h-60 a-140,-175 b-140,-175 l150,20 m185,40']};
+/* мостики */
+T.bridgeP=Object.assign({},T.bridge,{w:[1,2.2,1],cap:'наверху пауза 2 секунды: сожмите ягодицы, не прогибайте поясницу',fr:[T.bridge.fr[0],T.bridge.fr[1],T.bridge.fr[1]]});
+T.bridgeE={v:'s',m:'F',sc:['mat','box:68,70,16,10'],cap:'стопы на возвышении: амплитуда больше, ягодицы работают сильнее',fr:['x40 y75 t-90 h-90 a80,85 b80,85 L72,70,-1 M72,70,-1','x40 y60 t-55 h-80 a80,85 b80,85 L72,70,-1 M72,70,-1']};
+T.bridgeB=Object.assign({},T.bridge,{sc:['mat','kring'],cap:'резина над коленями: колени не заваливаются внутрь, слегка давят наружу'});
+T.kickB=Object.assign({},T.kick,{sc:['mat','aring'],cap:'резина на лодыжках: нога идёт назад, поясница не прогибается'});
+T.sqb=Object.assign({},T.sq,{sc:['kring'],cap:'резина над коленями: колени давят наружу, не сходятся внутрь'});
+/* сплит-присед: ноги стоят на месте, корпус опускается */
+T.splitsq={v:'s',m:'F',cap:'стопы не двигаются; опускайтесь вертикально, переднее колено над стопой',fr:['x45 y52 t180 a10,40 b10,40 L63,78,-1 M27,78,-1','x45 y64 t180 a10,40 b10,40 L63,78,-1 M27,78,-1']};
+/* сгибания на бицепс */
+T.conc={v:'s',m:'F',sc:['rect:34,65,24,4','db'],cap:'сидя, локоть упирается во внутреннюю часть бедра; сгибайте без раскачки',fr:['x50 y61 t125 h120 a0,0 b0,0 l90,0 m90,0','x50 y61 t125 h120 a0,150 b0,150 l90,0 m90,0']};
+T.scott={v:'s',m:'F',sc:['rect:24,65,22,4','ln:45,42,55,62,6','db'],cap:'скамья Скотта: плечи прижаты к подушке, локти не отрываем',fr:['x38 y61 t178 h175 a38,38 b38,38 l90,0 m90,0','x38 y61 t178 h175 a38,172 b38,172 l90,0 m90,0']};
+T.ccurl={v:'s',m:'A',sc:['cab:96,76'],cap:'нижний блок: локти прижаты к корпусу, трос под нагрузкой всё движение',fr:['a0,0 b0,0','a5,165 b5,165']};
+/* грудь, спина, руки */
+T.flyf=Object.assign({},T.fly,{sc:[],cap:'вид сверху: лёжа на полу, локти касаются пола, амплитуда ограничена'});
+T.pdnst={v:'s',m:'A',sc:['cab:72,-6'],cap:'руки почти прямые, тянем трос от головы к бёдрам, работает широчайшая',fr:['t172 h176 a150,150 b150,150','t172 h176 a12,12 b12,12']};
+T.rflyB=Object.assign({},T.rfly,{sc:['hbnd'],cap:'вид сзади, корпус наклонён вперёд; растягиваем резину в стороны, сводя лопатки'});
+T.skull={v:'s',m:'N',sc:['bench','db'],cap:'лёжа: локти смотрят в потолок и не разводятся, гантель опускаем ко лбу',fr:['t-90 h-90 a180,180 b180,180 l88,0 m88,0','t-90 h-90 a180,262 b180,262 l88,0 m88,0']};
+T.splankH=(()=>{const f=(x,y,t,h)=>`x${x} y${y} t${t} h${h} a0,0 b180,180 L20,75,1 M20,75,1`;return{v:'s',m:'F',sc:['mat'],cap:'на боку: поднимайте и опускайте таз, тело в одной плоскости',fr:[f(49.6,56.2,100,95),f(53.5,65.8,125,120)]}})();
+T.plie={v:'f',m:'N',sc:['dbc'],cap:'ноги шире плеч, носки развёрнуты наружу; спина прямая, гантель между ног',fr:['a14,14 b-14,-14 l-12,-12 m12,12','a8,8 b-8,-8 l-44,-8 m44,8']};
+T.rhyper={v:'s',m:'F',sc:['rect:12,52,50,5','rect:16,57,3,23','rect:55,57,3,23'],cap:'лёжа животом на скамье: поднимайте прямые ноги до линии тела, без рывка',fr:['x28 y47 t90 h90 a0,0 b0,0 l-12,-12 m-12,-12','x28 y47 t90 h90 a0,0 b0,0 l-93,-93 m-93,-93']};
+/* кардио-варианты */
+T.runi=Object.assign({},T.run,{d:.7,cap:'ускорение 30–60 секунд, затем лёгкий бег или шаг для отдыха',fr:T.run.fr.map(s=>s.replace(/t172 h172/,'t166 h166').replace(/ a-50,20 b45,120/,' a-70,30 b60,130').replace(/ a45,120 b-50,20/,' a60,130 b-70,30').replace(/ l40,15 m-35,-70/,' l62,20 m-45,-90').replace(/ l-35,-70 m40,15/,' l-45,-90 m62,20'))});
+T.walkup=Object.assign({},T.walk,{cap:'подъём на дорожке 8–12%: корпус слегка наклонён вперёд, шаг короче',fr:T.walk.fr.map(s=>s.replace(/t178/,'t168'))});
+T.wlunge={v:'s',m:'N',d:3.4,scroll:10,cap:'шагайте вперёд, чередуя ноги; корпус прямой, колено не выходит за носок',fr:['a10,40 b10,40 l0,0 m0,0','t180 a10,40 b10,40 l82,-2 m-18,-98','a10,40 b10,40 l0,0 m0,0','t180 a10,40 b10,40 l-18,-98 m82,-2']};
+T.facepB=Object.assign({},T.facep,{sc:[],bdA:[98,14],cap:'резина закреплена на уровне лица: тяните к лицу, локти выше кистей'});T.pdownB=Object.assign({},T.pdown,{sc:[],bdA:[62,-6],cap:'резина закреплена сверху: локти прижаты к корпусу'});T.pdnB=Object.assign({},T.pdn,{sc:['rect:42,66,18,4'],bdA:[66,-8],cap:'резина закреплена сверху: тяните к груди, лопатки сводим'});
+['ctwist','rope','dance','jj','star','bur','elli','step','bikeE','swim','rowm','hk','jlunge','jsq','puc','run','walk','twalk','farmer','runi','walkup','wlunge','hang','swing'].forEach(k=>{if(T[k])T[k].noghost=1});
+globalThis.ANIM={svg:(k,p,t,tm)=>T[k]?frameSvg(T[k],k,p,t,tm):'',has:k=>!!T[k],dur:k=>(T[k]&&T[k].d)||DUR,keys:()=>Object.keys(T),note:k=>{const Tk=T[k],c=Tk&&Tk.cap,g=Tk&&Tk.ins;if(!c&&!g)return '';const GT={wide:['широкий хват: руки заметно шире плеч',[8,32]],narrow:['узкий хват: ладони под плечами, локти вдоль корпуса',[18,22]],diamond:['хват «ромб»: большие и указательные пальцы образуют ромб',[19,21]],norm:['обычный хват: руки чуть шире плеч',[12,28]]};
+let ic='';if(g&&GT[g]){const h=GT[g][1];ic=`<svg viewBox="0 0 40 26" width="66" height="43" style="flex:none"><rect x=".5" y=".5" width="39" height="25" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="20" y="6.6" font-size="4.6" text-anchor="middle" fill="var(--mut)" font-family="sans-serif">вид сверху</text><line x1="${h[0]}" y1="14" x2="${h[1]}" y2="14" stroke="var(--mut)"/><circle cx="${h[0]}" cy="19" r="2.6" fill="var(--warm)"/><circle cx="${h[1]}" cy="19" r="2.6" fill="var(--warm)"/>${g==='diamond'?'<polygon points="20,15.5 22.6,19 20,22.5 17.4,19" fill="none" stroke="var(--warm)"/>':''}</svg>`}
+const tx=[g&&GT[g]?GT[g][0]:'',c&&!(g&&GT[g])?c:''].filter(Boolean).join('. ');
+return `<div style="margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;background:var(--card);font-size:13px;line-height:1.35;color:var(--ink);display:flex;gap:10px;align-items:center">${ic}<div><b>Важно:</b> ${tx.charAt(0).toUpperCase()+tx.slice(1)}</div></div>`}};
 })();
 
 const NAK_RULES=[[/Присед с паузой/,'sqp'],[/Приседание на стул/,'sqc'],[/Смита/,'smith'],[/Фронтальный присед/,'fsq'],[/Присед со штангой|Приседания со штангой/,'bsq'],[/Сумо-присед/,'sumo'],[/Присед-прыжок/,'jsq'],[/Присед на одной ноге/,'sq1'],[/Присед у стены/,'wsit'],[/Гоблет/,'gsq'],[/Жим ногами одной/,'legp1'],[/Жим ногами/,'legp'],[/Гакк/,'hack'],[/[Пп]рисед|Приседания/,'sq'],
@@ -791,7 +872,7 @@ const NAK_RULES=[[/Присед с паузой/,'sqp'],[/Приседание �
 function NAK(n){for(const r of NAK_RULES)if(r[0].test(n))return r[1];return null}
 
 function anim(k,p){return k&&ANIM.has(k)?`<div class="an" data-k="${k}" data-p="${p||''}" style="min-height:190px"></div>`:''}
-(function(){if(typeof requestAnimationFrame!=='function')return;let last=0;function loop(ts){if(ts-last>32){last=ts;document.querySelectorAll('.an').forEach(el=>{if(el.offsetParent===null)return;const k=el.getAttribute('data-k'),d=ANIM.dur(k);el.innerHTML=ANIM.svg(k,el.getAttribute('data-p'),((ts/1000)/d)%1,ts/1000)})}requestAnimationFrame(loop)}requestAnimationFrame(loop)})();
+(function(){if(typeof requestAnimationFrame!=='function')return;let last=0;function loop(ts){if(ts-last>32){last=ts;document.querySelectorAll('.an').forEach(el=>{if(el.offsetParent===null)return;const k=el.getAttribute('data-k'),d=ANIM.dur(k);el.innerHTML=ANIM.svg(k,el.getAttribute('data-p'),((ts/1000)/d)%1,ts/1000)+ANIM.note(k)})}requestAnimationFrame(loop)}requestAnimationFrame(loop)})();
 const EXI={
 'Приседания':['squat','Квадрицепсы, ягодицы, кор','База силы ног: укрепляет ноги и ягодицы, повышает расход калорий и помогает во всех движениях.'],
 'Гоблет-присед с гантелью':['squat','Квадрицепсы, ягодицы, кор, спина','Учит правильной глубине и держит корпус ровно; хорошо растит силу ног.'],
@@ -1020,6 +1101,66 @@ ca|Плавание|g|||run||Всё тело, сердце|Равномерны�
 ca|Прогулка быстрым шагом|hg|||run||Ноги, сердце|Шаг широкий, дыхание ровное|30–40 мин`).split('\n').forEach(l=>{const a=l.split('|');if(!POOL[a[0]]||POOL[a[0]].some(e=>e.n===a[1]))return;const tm=a[9]||'';
 POOL[a[0]].push({n:a[1],h:/h/.test(a[2])?1:0,g:/g/.test(a[2])?1:0,a:a[4]||undefined,t:a[8],tm:tm||undefined,one:/мин/.test(tm)?1:undefined});
 if(a[3])EQ[a[1]]=[a[3],QH[a[3]]];EXI[a[1]]=[a[5],a[7],BEN[a[0]]];EP[a[1]]=a[6]||''});
+/* акценты тренировок: новые упражнения только для выбранных зон (в обычный план не попадают) */
+const FO={};
+(`hi|Отведение ноги назад согнутой (ослик)|h|||kick|mat|Ягодицы|Колено 90°, пятка к потолку, таз неподвижен
+hi|Отведение ноги назад с резиной|h|band||kick|band|Ягодицы|Резина на лодыжках, без прогиба в пояснице
+hi|Ягодичный мостик с паузой|hg|||bridge|mat|Ягодицы, задняя поверхность бедра|Пауза 2 секунды вверху, сжимайте ягодицы
+hi|Мостик с резиной над коленями|h|band||bridge|band|Ягодицы, отводящие мышцы бедра|Колени не заваливаются внутрь
+hi|Мостик со стопами на возвышении|hg|||bridge|mat|Ягодицы, задняя поверхность бедра|Стопы на диване или скамье, амплитуда больше
+hi|Скольжение ног лёжа на полотенце|h|||bridge|mat|Задняя поверхность бедра, ягодицы|Таз вверху, подтягивайте пятки к ягодицам
+lg|Фаер-гидрант|h|||kick|mat|Отводящие мышцы бедра, ягодицы|На четвереньках, колено в сторону, таз ровно
+lg|Клэмшелл (раскрытие колена лёжа на боку)|h|||kick|mat|Отводящие мышцы бедра, ягодицы|Стопы вместе, таз не откатывается назад
+lg|Подъём ноги в сторону лёжа|h|||kick|mat|Отводящие мышцы бедра, ягодицы|Носок вперёд, нога идёт строго вбок
+lg|Шаги в сторону с резиной|h|band|knee|lunge|band|Отводящие мышцы бедра, ягодицы|Полуприсед, резина над коленями
+lg|Отведение ноги в тренажёре|g|||kick||Отводящие мышцы бедра, ягодицы|Плавно, без рывка
+lg|Сведение ног в тренажёре|g|||kick||Приводящие мышцы бедра|Умеренный вес, без рывка
+lg|Подъём нижней ноги лёжа на боку|h|||kick|mat|Приводящие мышцы бедра|Верхняя нога согнута и стоит впереди
+lg|Плие-присед с гантелью|hg|db|knee|squat|db|Приводящие мышцы бедра, ягодицы|Носки в стороны, колени по линии стоп
+lg|Приседания с резиной над коленями|h|band|knee|squat|band|Ягодицы, отводящие мышцы бедра, квадрицепсы|Колени давят на резину наружу
+lg|Разгибание ног в тренажёре|g||knee|legpress|machine|Квадрицепсы|Без рывка, пауза вверху
+lg|Ходьба на носках|h|||calf||Икроножные|Шаги короткие, пятки высоко|40–60 сек
+pu|Разводка гантелей лёжа на полу|h|db|shoulder|fly|db|Грудь|Локти слегка согнуты, касайтесь пола
+pu|Кроссовер на блоках|g|||fly||Грудь|Сводите руки перед грудью
+pu|Сведение рук в тренажёре «бабочка»|g|||fly||Грудь|Лопатки прижаты к спинке
+pu|Изометрическое сжатие ладоней|h|||pushup||Грудь|Давите ладонями друг на друга перед грудью|20–30 сек
+pv|Разгибание руки в наклоне (кикбэк)|hg|db||pdown|db|Трицепс|Локоть прижат к корпусу
+pv|Разгибания рук из-за головы с гантелью|hg|db|shoulder|press|db|Трицепс|Локти смотрят вверх и не разводятся
+pv|Разгибания рук с резиной вниз|h|band||press|band|Трицепс|Локти прижаты к корпусу
+pv|Концентрированный подъём на бицепс|hg|db||curl|db|Бицепс|Локоть упирается в бедро
+pv|Сгибания рук на скамье Скотта|g|||curl||Бицепс|Не выпрямляйте локти до конца
+pv|Сгибания рук в кроссовере|g|||curl||Бицепс|Локти у корпуса
+pv|Сгибания кистей с гантелью|hg|db||curl|db|Предплечья|Предплечье лежит на бедре
+pv|Ходьба фермера|hg|db||walk|db|Предплечья, хват, трапеции|Плечи расправлены, шаги ровные|40–60 сек
+pv|Разведение рук с резиной|h|band||rfly|band|Задняя дельта, ромбовидные|Тяните резину в стороны, сводите лопатки
+pl|Тяга лица резиной|h|band||facep|band|Задняя дельта, ромбовидные, трапеции|Локти выше кистей
+pl|Y-T-W подъёмы лёжа|h|||superman|mat|Задняя дельта, ромбовидные, нижние трапеции|Лёжа на животе, руки буквами Y, T, W, без веса
+co|Боковые наклоны с гантелью|hg|db||woodchop|db|Косые мышцы живота|Наклон строго вбок, без поворота
+co|Боковая планка с подъёмом таза|hg|||plank|mat|Косые мышцы живота, кор|Таз вверх и вниз плавно
+co|Вакуум живота|h|||crunch|mat|Поперечная мышца живота (глубокий пресс)|На выдохе втяните живот, 15–20 сек|15–20 сек
+co|Скручивания с поворотом|hg|||crunch|mat|Косые мышцы живота, пресс|Локоть к противоположному колену
+co|Касания пяток лёжа|h|||crunch|mat|Косые мышцы живота|Тянитесь к пятке вбок, поясница прижата`).split('\n').forEach(l=>{const a=l.split('|');if(!POOL[a[0]]||POOL[a[0]].some(e=>e.n===a[1]))return;const tm=a[9]||'';POOL[a[0]].push({n:a[1],h:/h/.test(a[2])?1:0,g:/g/.test(a[2])?1:0,a:a[4]||undefined,t:a[8],tm:tm||undefined,one:/мин/.test(tm)?1:undefined});if(a[3])EQ[a[1]]=[a[3],QH[a[3]]];EXI[a[1]]=[a[5],a[7],BEN[a[0]]];EP[a[1]]=a[6]||'';FO[a[1]]=1});
+/* акценты: id, название (ж), название (м), для кого, мышечные цели, короткое имя */
+const FOC=[['glutes','Ягодицы','Ягодицы','fm',['GL','GL','HA'],'ягодицы'],['thighs','Бёдра: внешняя и внутренняя поверхность','Бёдра','f',['AD','IN','GL'],'бёдра'],['legs','Ноги целиком','Ноги целиком','fm',['QU','HA','GL','CF'],'ноги'],['calves','Икры','Икры','fm',['CF'],'икры'],['waist','Талия и косые мышцы','Косые мышцы живота','fm',['OB','AB','OB'],'талия'],['abs','Плоский живот, пресс','Пресс','fm',['AB','AB','OB'],'пресс'],['arms','Руки: подтянуть, убрать дряблость','Руки: бицепс и трицепс','fm',['TR','BI','TR'],'руки'],['biceps','Бицепс','Бицепс','m',['BI','BI','FA'],'бицепс'],['triceps','Трицепс','Трицепс','m',['TR'],'трицепс'],['shoulders','Плечи','Плечи','fm',['SH','SH','RD'],'плечи'],['chest','Грудь (упругость, подтяжка)','Грудь','fm',['CH','CH','CH'],'грудь'],['back','Спина (красивая линия, осанка)','Спина (ширина и толщина)','fm',['BK','BK','LB'],'спина'],['traps','Трапеции','Трапеции','m',['TP','RD'],'трапеции'],['posture','Осанка и поясница','Осанка и поясница','fm',['RD','LB','BK'],'осанка'],['cardio','Кардио и сжигание жира','Кардио и выносливость','fm',['CD'],'кардио']];
+const FT=[['LB',/разгибатели спины|поясниц/],['RD',/задн\w* дельт|ромбовид/],['TP',/трапец/],['BK',/широчайш|спин/],['SH',/плеч|дельт/],['CH',/груд/],['TR',/трицепс/],['BI',/бицепс/],['FA',/предплеч|хват/],['GL',/ягодиц/],['QU',/квадрицепс/],['HA',/задн\w* поверхност\w* бедр/],['CF',/икр|камбаловид/],['IN',/приводящ/],['AD',/отводящ/],['OB',/косые/],['AB',/пресс|^кор|живота|глубок/]];
+const TSC={};
+function tsOf(n){if(TSC[n])return TSC[n];const r={};((EXI[n]&&EXI[n][1])||'').split(',').forEach((x,i)=>{x=x.trim().toLowerCase();const f=FT.find(a=>a[1].test(x));if(f)r[f[0]]=Math.max(r[f[0]]||0,i===0?3:1)});return TSC[n]=r}
+function pickEx(tag,q,loc,seed,used,av){av=av||{};const C=[];for(const z in POOL)POOL[z].forEach(e=>{if(used[e.n]||!e[loc==='gym'?'g':'h']||(e.a&&e.a===q.inj)||(loc!=='gym'&&!eqOk(e.n,q)))return;const s=tag==='CD'?(z==='ca'?3:0):(z==='ca'?0:(tsOf(e.n)[tag]||0));if(s)C.push([s,e])});if(!C.length)return null;const C2=C.filter(x=>!av[x[1].n]);if(C2.length)C.splice(0,C.length,...C2);C.sort((a,b)=>b[0]-a[0]);const p=C.filter(x=>x[0]>=3).length,K=p>=3?p:Math.min(C.length,Math.max(p,5));return C[seed%K][1]}
+function focOf(p){const m=p&&p.sex==='f'?'f':'m';return((p&&p.focus)||[]).map(id=>FOC.find(o=>o[0]===id)).filter(o=>o&&o[3].indexOf(m)>=0)}
+function focusW(q,k,w,loc,PG){const F=focOf(q);if(!F.length)return null;const TL=[];F.forEach(o=>o[4].forEach(t=>TL.push([t,o])));const n=Math.max(4,q.mins||5),L=TL.length,used={},it=[],cnt={},s=PG.s,av={};if(k>0){const pv=focusW(q,k-1,w,loc,PG);pv&&pv.items.forEach(i=>av[i.n]=1)}
+for(let j=0;j<L*3&&it.length<n;j++){const x=k*n+j,t=TL[(x+Math.floor(x/L))%L],c=cnt[t[0]]=(cnt[t[0]]||0)+1,e=pickEx(t[0],q,loc,k*2+PG.bk+c+j,used,av);if(!e)continue;used[e.n]=1;it.push([t,e])}
+if(!it.length)return null;const rk=t=>t==='CD'?3:/^(AB|OB)$/.test(t)?2:1;it.sort((a,b)=>rk(a[0][0])-rk(b[0][0]));
+const items=it.map(a=>{const e=a[1];return{n:e.n,t:e.t,h:loc==='home'&&EQ[e.n]?EQ[e.n][1]:'',line:e.one?bump(e.tm,Math.min(20,2*PG.bk)):s+' × '+(e.tm?bump(e.tm,Math.min(60,5*PG.bk)):PG.reps+(PG.tempo?' · '+PG.tempo:''))}});
+const lab=[];it.forEach(a=>{if(lab.indexOf(a[0][1][5])<0)lab.push(a[0][1][5])});
+return{name:'Акцент: '+lab.slice(0,3).join(', '),loc,items,rest:(q.goal==='gain'?['90–120 сек','90–120 сек','75–105 сек']:['60–90 сек','60–75 сек','45–60 сек'])[Math.min(2,Math.floor(PG.bk/3))]}}
+function focInner(sex,ch){const m=sex==='f'?'f':'m';return FOC.filter(o=>o[3].indexOf(m)>=0).map(o=>`<label class="cb" style="margin:0;border:0;color:var(--ink);font-size:14px"><input class="fcc" type="checkbox" value="${o[0]}" ${ch.indexOf(o[0])>=0?'checked':''}><span>${m==='f'?o[1]:o[2]}</span></label>`).join('')}
+function focBox(p){return `<label>Что хотите проработать в первую очередь</label><div class="chips" id="fcw">${focInner((p&&p.sex)||'m',(p&&p.focus)||[])}</div><p class="sub" style="margin:4px 0 0">Отметьте одну или несколько зон: тренировки будут собраны именно под них. Если ничего не выбрано, будет план на всё тело.</p>`}
+function fcRe(){const ch=[...document.querySelectorAll('.fcc:checked')].map(e=>e.value);$('fcw').innerHTML=focInner($('ps').value,ch)}
+function focNote(p){const F=focOf(p);if(!F.length)return '';const m=p.sex==='f'?1:2,tg={};F.forEach(o=>o[4].forEach(t=>tg[t]=1));const few=Object.keys(tg).length<=2&&(p.days||4)>=4;return `<div class="card"><b>Ваш акцент: ${F.map(o=>o[5]).join(', ')}</b><p class="sub" style="margin:4px 0 8px">Упражнения подобраны под выбранные зоны, остальные группы мышц отдельно не нагружаются.${few?' Зон выбрано мало: чтобы мышцы успевали восстанавливаться, лучше 3 тренировки в неделю или добавьте ещё одну зону.':''}</p><button class="sec" style="width:100%" onclick="go('profile')">Изменить акценты</button></div>`}
+NAK_RULES.unshift([/^Шаги в сторону/,'sstep'],[/^Скольжение ног/,'hslide'],[/^Фаер-гидрант|^Подъём ноги в сторону/,'slr'],[/^Подъём нижней ноги/,'slr2'],[/^Клэмшелл/,'clam'],[/^Отведение ноги в тренажёре/,'abd'],[/^Сведение ног в тренажёре/,'addm'],[/^Кроссовер/,'xover'],[/^Сведение рук в тренажёре/,'pdeck'],[/^Изометрическое сжатие/,'palm'],[/^Y-T-W/,'ytw'],[/^Боковые наклоны с гантелью/,'sbend'],[/^Вакуум/,'vac'],[/^Касания пяток/,'crunch'],[/^Скручивания с поворотом/,'bicycle'],[/^Ходьба на носках/,'twalk'],[/^Ходьба фермера/,'farmer'],[/^Разгибание ног в тренажёре/,'lext'],[/^Сгибания кистей/,'wcurl'],[/^Разгибание руки в наклоне/,'kback'],[/^Разгибания рук из-за головы/,'triext'],[/^Плие-присед/,'sumo'],[/^Отведение ноги назад согнутой/,'donkey'],[/^Разведение рук с резиной/,'rfly']);
+['Тяга лица резиной','Разгибания рук с резиной вниз','Тяга резины сверху'].forEach(n=>{EP[n]='band'});
+['Отведение ноги назад с резиной','Мостик с резиной над коленями','Приседания с резиной над коленями','Шаги в сторону с резиной','Разведение рук с резиной'].forEach(n=>{if(EP[n]!==undefined)EP[n]=''});
+NAK_RULES.unshift([/^Тяга лица резиной/,'facepB'],[/^Разгибания рук с резиной вниз/,'pdownB'],[/^Тяга резины сверху/,'pdnB'],[/^Ягодичный мостик с паузой/,'bridgeP'],[/^Мостик со стопами на возвышении/,'bridgeE'],[/^Мостик с резиной/,'bridgeB'],[/^Отведение ноги назад с резиной/,'kickB'],[/^Приседания с резиной/,'sqb'],[/^Сплит-присед/,'splitsq'],[/^Концентрированный/,'conc'],[/^Сгибания рук на скамье Скотта/,'scott'],[/^Сгибания рук в кроссовере/,'ccurl'],[/^Разводка гантелей лёжа на полу/,'flyf'],[/^Пуловер на блоке/,'pdnst'],[/^Разведение рук с резиной/,'rflyB'],[/^Интервальный бег/,'runi'],[/^Быстрая ходьба в горку/,'walkup'],[/^Ходьба выпадами/,'wlunge'],[/^Плие-присед/,'plie'],[/^Обратная гиперэкстензия/,'rhyper'],[/^Боковая планка с подъёмом таза/,'splankH'],[/^Французский жим/,'skull'],[/^Фаер-гидрант/,'hydrant'],[/^Касания пяток/,'htouch'],[/^Скручивания с поворотом/,'ctwist']);
 (function(){const have={};ACTS.forEach(x=>have[x[0]]=1);Object.keys(POOL).forEach(k=>POOL[k].forEach(e=>{if(have[e.n]||!EXI[e.n])return;have[e.n]=1;const kind=e.tm?(/мин/.test(e.tm)?'time':'sec'):((EQ[e.n]||[''])[0]==='db'||(EQ[e.n]||[''])[0]==='bb'?'w':'reps');ACTS.push([e.n,kind,EXI[e.n][0]]);AP[e.n]=EP[e.n]||''}))})();
 
 /* звуки интерфейса: короткие тихие щелчки */
